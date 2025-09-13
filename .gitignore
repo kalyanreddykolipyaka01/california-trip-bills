@@ -1,0 +1,6 @@
+@"
+.vscode/
+firebase-debug.log
+"@" | Out-File -Encoding utf8 .gitignore
+git add .gitignore
+git commit -m "add gitignore"

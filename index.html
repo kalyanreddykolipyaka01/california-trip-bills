@@ -1,0 +1,334 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vaishnavi • Bills & Dues</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-left"></div>
+
+    <div class="top-center">
+      <h1 class="app-title">VAISHNAVI</h1>
+    </div>
+
+    <div class="top-right">
+      <div class="theme-toggle-container">
+        <span class="theme-label">Theme</span>
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode"></button>
+      </div>
+      <span class="money-label"><strong>MONEY</strong>:</span>
+      <span id="current-balance" class="money-amount">$0.00</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Flowchart -->
+    <section id="home" class="card">
+      <div class="flowchart">
+        <div class="node small-node">KEERTHI</div>
+        <div class="connector"></div>
+        <div class="node small-node">TEJASWI</div>
+        <div class="connector"></div>
+        <div class="node small-node">SRIJA</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" data-target="pay-bills">PAY BILLS</button>
+        <button class="btn" data-target="update-bills">UPDATE BILLS</button>
+        <button class="btn" data-target="bills-need">BILLS NEED</button>
+      </div>
+    </section>
+
+    <!-- PAY BILLS: PIN -> dues management -->
+    <section id="pay-bills" class="card section hidden">
+      <div class="section-header">
+        <button class="back-btn" id="back-from-pay-bills" aria-label="Go back to main page">
+          <span class="back-icon">←</span>
+          Back
+        </button>
+        <div class="section-title">
+          <h2>Dues Management</h2>
+          <p class="muted">PIN required to access dues management.</p>
+        </div>
+      </div>
+
+      <div id="pay-bills-locked" class="locked">
+        <button class="btn" id="unlock-pay-bills">Enter PIN to Proceed</button>
+      </div>
+
+      <div id="dues-area" class="subsection hidden">
+        <h3>Dues Management</h3>
+        <div class="dues-config">
+          <div class="config-item">
+            <label for="dues-amount">Amount per person:</label>
+            <input type="number" id="dues-amount" min="0" step="0.01" value="664" placeholder="Enter amount">
+            <span class="currency-symbol">$</span>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button id="show-pending-btn" class="btn outline">Show Pending</button>
+          <span class="info">Enter amounts in "Amount Paid". Pending auto-updates.</span>
+        </div>
+
+        <div class="responsive-table">
+          <table id="dues-table">
+            <thead>
+              <tr>
+                <th>S.No</th>
+                <th>Name</th>
+                <th>Amount Paid</th>
+                <th>Pending Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody><!-- rows injected by JS --></tbody>
+          </table>
+        </div>
+
+        <details class="mt">
+          <summary>Example</summary>
+          <ul>
+            <li>KEERTHI paid $400 → Pending = $264</li>
+            <li>TEJASWI REDDY paid $600 → Pending = $64</li>
+            <li>VELPOOR / THIRUMALA paid $0 → Pending = $664</li>
+          </ul>
+        </details>
+
+        <!-- 18 × 5 table (as requested) -->
+        <h3 class="mt">Flight Ticket Table (18 × 5)</h3>
+        <div class="responsive-table">
+          <table id="eighteen-five">
+            <thead>
+              <tr>
+                <th>SNO</th>
+                <th>NAME</th>
+                <th>FLIGHT TICKET</th>
+                <th>300</th>
+                <th>300</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- 18 static rows -->
+              <script>
+                // This tiny script ensures the static rows render even if JS is disabled before main script loads.
+                (function(){
+                  const rows = 18;
+                  let html = '';
+                  for (let i = 1; i <= rows; i++) {
+                    html += `<tr>
+                      <td>${i}</td>
+                      <td contenteditable="true"></td>
+                      <td contenteditable="true"></td>
+                      <td contenteditable="true"></td>
+                      <td contenteditable="true"></td>
+                    </tr>`;
+                  }
+                  document.write(html);
+                })();
+              </script>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- BILLS NEED (PIN -> 2 tables) -->
+    <section id="bills-need" class="card section hidden">
+      <div class="section-header">
+        <button class="back-btn" id="back-from-bills-need" aria-label="Go back to main page">
+          <span class="back-icon">←</span>
+          Back
+        </button>
+        <div class="section-title">
+          <h2>Bills Need</h2>
+          <p class="muted">PIN required. Add shared expenses in Table 1; Table 2 auto-calculates owed amounts for the 17-person list.</p>
+        </div>
+      </div>
+
+      <div id="bills-need-locked" class="locked">
+        <button class="btn" id="unlock-bills-need">Enter PIN to Proceed</button>
+      </div>
+
+      <div id="bills-need-content" class="hidden">
+        <h3>Table 1 – Input (up to 10 rows)</h3>
+        <div class="responsive-table">
+          <table id="bn-input">
+            <thead>
+              <tr>
+                <th>S.No</th>
+                <th>Paid By (dropdown)</th>
+                <th>Amount (editable)</th>
+                <th>Reason (editable)</th>
+                <th>Picture (URL optional)</th>
+              </tr>
+            </thead>
+            <tbody><!-- rows injected by JS --></tbody>
+          </table>
+        </div>
+
+        <h3 class="mt">Table 2 – Individual Balances (17 people)</h3>
+        <div class="responsive-table">
+          <table id="bn-auto">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Total Owed</th>
+                <th>Net Position</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody><!-- rows injected by JS --></tbody>
+          </table>
+        </div>
+
+        <h3 class="mt">Settlement Summary</h3>
+        <div class="settlement-summary">
+          <div class="settlement-stats">
+            <div class="stat-card">
+              <span class="stat-label">Total Expenses</span>
+              <span class="stat-value" id="total-expenses">₹0.00</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Per Person Share</span>
+              <span class="stat-value" id="per-person-share">₹0.00</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">People Owing</span>
+              <span class="stat-value" id="people-owing">0</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Settlements Needed</span>
+              <span class="stat-value" id="settlements-needed">0</span>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="mt">Table 3 – Settlement Instructions (Who Pays Whom)</h3>
+        <div class="settlement-instructions">
+          <p class="muted">Follow these transactions to balance all accounts with minimum payments:</p>
+        </div>
+        <div class="responsive-table">
+          <table id="settlement-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>From (Payer)</th>
+                <th>To (Receiver)</th>
+                <th>Amount</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody><!-- rows injected by JS --></tbody>
+          </table>
+        </div>
+
+        <details class="mt">
+          <summary>How Settlement Works</summary>
+          <ul>
+            <li><strong>Table 1:</strong> Select who paid and enter expense amount</li>
+            <li><strong>Table 2:</strong> Shows each person's balance (owing or receiving)</li>
+            <li><strong>Table 3:</strong> Clear instructions on who should pay whom</li>
+            <li>Each expense is divided equally among all 17 people</li>
+            <li>The spender keeps their share, others owe their portion</li>
+            <li><strong>Example:</strong> NAREDLA / VAISHNAVI spends $160 → each person owes $9.41 ($160÷17)</li>
+            <li><strong>Result:</strong> Table 3 shows exactly who pays how much to whom</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- UPDATE BILLS (PIN -> 50 row ledger & Money Left) -->
+    <section id="update-bills" class="card section hidden">
+      <div class="section-header">
+        <button class="back-btn" id="back-from-update-bills" aria-label="Go back to main page">
+          <span class="back-icon">←</span>
+          Back
+        </button>
+        <div class="section-title">
+          <h2>Update Bills (Ledger)</h2>
+          <p class="muted">PIN required. Adds spending entries; "Money Left" and top-right balance update automatically.</p>
+        </div>
+      </div>
+
+      <div id="update-bills-locked" class="locked">
+        <button class="btn" id="unlock-update-bills">Enter PIN to Proceed</button>
+      </div>
+
+      <div id="update-bills-content" class="hidden">
+        <div class="responsive-table">
+          <table id="ledger">
+            <thead>
+              <tr>
+                <th>S.No</th>
+                <th>Paid By</th>
+                <th>Amount</th>
+                <th>Reason</th>
+                <th>Picture (URL)</th>
+              </tr>
+            </thead>
+            <tbody><!-- rows injected by JS --></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="5" class="money-left">
+                  <strong>Money Left:</strong> <span id="money-left">$0.00</span>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal for "Show Pending" -->
+  <dialog id="pending-modal">
+    <form method="dialog" class="modal-card">
+      <h3>Pending Amounts</h3>
+      <div id="pending-list" class="pending-list"></div>
+      <div class="modal-actions">
+        <button class="btn">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="footer">
+    <small>Totals, tables, and status update live. Data is saved in your browser.</small>
+  </footer>
+
+  <!-- Firebase (CDN, modular SDK) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
+
+  // Your Firebase project (from your message)
+  const firebaseConfig = {
+    apiKey: "AIzaSyCb_D0ONZzABEkCkKQxpIc8PS_IEIc3gdw",
+    authDomain: "california-trip-bafe5.firebaseapp.com",
+    projectId: "california-trip-bafe5",
+    storageBucket: "california-trip-bafe5.firebasestorage.app",
+    messagingSenderId: "324288850501",
+    appId: "1:324288850501:web:2a17da3ebad8bbc14bd12c",
+    measurementId: "G-5BZBVNNQNM"
+  };
+
+  // Initialize
+  const app = initializeApp(firebaseConfig);
+  // Optional: analytics (works only on HTTPS/localhost)
+  try { getAnalytics(app); } catch {}
+
+  // Auth (anonymous session) + Firestore
+  const auth = getAuth(app);
+  await signInAnonymously(auth);
+  window.db = getFirestore(app);     // expose for script.js
+  window.fs = { doc, getDoc, setDoc, onSnapshot }; 
+</script>
+
+  <script src="script.js"></script>
+</body>
+</html>
