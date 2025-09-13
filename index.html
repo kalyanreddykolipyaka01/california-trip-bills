@@ -300,34 +300,35 @@
   </footer>
 
   <!-- Firebase (CDN, modular SDK) -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
 
-  // Your Firebase project (from your message)
-  const firebaseConfig = {
-    apiKey: "AIzaSyCb_D0ONZzABEkCkKQxpIc8PS_IEIc3gdw",
-    authDomain: "california-trip-bafe5.firebaseapp.com",
-    projectId: "california-trip-bafe5",
-    storageBucket: "california-trip-bafe5.firebasestorage.app",
-    messagingSenderId: "324288850501",
-    appId: "1:324288850501:web:2a17da3ebad8bbc14bd12c",
-    measurementId: "G-5BZBVNNQNM"
-  };
+    const firebaseConfig = {
+      apiKey: "AIzaSyCb_D0ONZzABEkCkKQxpIc8PS_IEIc3gdw",
+      authDomain: "california-trip-bafe5.firebaseapp.com",
+      projectId: "california-trip-bafe5",
+      storageBucket: "california-trip-bafe5.firebasestorage.app",
+      messagingSenderId: "324288850501",
+      appId: "1:324288850501:web:2a17da3ebad8bbc14bd12c",
+      measurementId: "G-5BZBVNNQNM"
+    };
 
-  // Initialize
-  const app = initializeApp(firebaseConfig);
-  // Optional: analytics (works only on HTTPS/localhost)
-  try { getAnalytics(app); } catch {}
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch {}
 
-  // Auth (anonymous session) + Firestore
-  const auth = getAuth(app);
-  await signInAnonymously(auth);
-  window.db = getFirestore(app);     // expose for script.js
-  window.fs = { doc, getDoc, setDoc, onSnapshot }; 
-</script>
+    // Make these available to script.js *immediately*
+    window.db = getFirestore(app);
+    window.fs = { doc, getDoc, setDoc, onSnapshot };
+
+    // Sign in (store the promise so script.js can await it)
+    const auth = getAuth(app);
+    window.firebaseSignIn = signInAnonymously(auth);
+    await window.firebaseSignIn;
+  </script>
+
 
   <script src="script.js"></script>
 </body>

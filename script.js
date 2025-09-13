@@ -1,22 +1,38 @@
 // script.js
 /* ========= CONFIG ========= */
-const PIN = "2468"; // <-- Set Vaishnavi's PIN here
+const PIN = "2468";
 const TOTAL_FUND = 11288;
-const { doc, getDoc, setDoc, onSnapshot } = window.fs || {};
+
+// We'll fill this once Firebase has loaded
+let FS = null;
+
+async function waitForFirebase() {
+  // Wait until index.html exposes window.fs + window.db
+  while (!window.fs || !window.db) {
+    await new Promise(r => setTimeout(r, 20));
+  }
+  // If sign-in promise was exposed, wait for it too (prevents 400 errors)
+  if (window.firebaseSignIn) {
+    try { await window.firebaseSignIn; } catch (e) { console.error(e); }
+  }
+  FS = window.fs; // cache the helpers
+}
 
 /* ===== Firestore state layer ===== */
 let stateRef, stateCache = {};
 
 async function initCloudState() {
-  // Single shared document for the app
-  stateRef = window.stateRef || (window.stateRef = doc(window.db, "apps", "vaishnavi"));
+  await waitForFirebase(); // <-- ensure FS & auth exist
+
+  // Single shared doc
+  stateRef = window.stateRef || (window.stateRef = FS.doc(window.db, "apps", "vaishnavi"));
 
   // First load
-  const snap = await getDoc(stateRef);
+  const snap = await FS.getDoc(stateRef);
   stateCache = snap.exists() ? snap.data() : {};
 
   // Live updates
-  onSnapshot(stateRef, (s) => {
+  FS.onSnapshot(stateRef, (s) => {
     stateCache = s.data() || {};
     try {
       if (typeof renderAll === "function") renderAll();
@@ -28,7 +44,7 @@ async function initCloudState() {
 // Drop-in replacements for your existing save/load
 async function save(key, val) {
   stateCache = { ...stateCache, [key]: val };
-  await setDoc(stateRef, { [key]: val }, { merge: true });
+  await FS.setDoc(stateRef, { [key]: val }, { merge: true });
 }
 
 function load(key, fallback) {
